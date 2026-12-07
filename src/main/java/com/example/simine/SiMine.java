@@ -41,6 +41,9 @@ public class SiMine implements ModInitializer {
         // ПКМ топором с руной верности = бросок
         UseItemCallback.EVENT.register(AxeThrowHandler::onUse);
 
+        // эффекты руны воспламенения (оружие, броня, лук)
+        IgnitionHandler.init();
+
         // тикаем анимацию улучшения у открытых наковален
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {

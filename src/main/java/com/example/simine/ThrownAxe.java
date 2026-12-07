@@ -130,6 +130,9 @@ public class ThrownAxe extends AbstractArrow {
         DamageSource source = this.damageSources().thrown(this, owner == null ? this : owner);
         this.dealtDamage = true;
         target.hurt(source, DAMAGE);
+        if (this.entityData.get(DATA_ITEM).has(ModComponents.IGNITION_RUNE)) {
+            IgnitionHandler.ignite(target);
+        }
         this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
         this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
         // удар стоит 1 прочности; если топор сломался - он исчезает и не возвращается

@@ -15,6 +15,14 @@ public class ModComponents {
     /** Метка на предмете: на него наложена руна починки (чинится за опыт у рунного стола). */
     public static DataComponentType<Boolean> REPAIR_RUNE;
 
+    /** Метка на предмете: на него наложена руна воспламенения. */
+    public static DataComponentType<Boolean> IGNITION_RUNE;
+
+    /** Есть ли на предмете хоть одна руна (для зелёного переливания). */
+    public static boolean hasAnyRune(net.minecraft.world.item.ItemStack stack) {
+        return stack.has(LOYALTY_RUNE) || stack.has(REPAIR_RUNE) || stack.has(IGNITION_RUNE);
+    }
+
     public static void register() {
         LOYALTY_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "loyalty_rune"),
@@ -25,6 +33,13 @@ public class ModComponents {
 
         REPAIR_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "repair_rune"),
+                DataComponentType.<Boolean>builder()
+                        .persistent(Codec.BOOL)
+                        .networkSynchronized(ByteBufCodecs.BOOL)
+                        .build());
+
+        IGNITION_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "ignition_rune"),
                 DataComponentType.<Boolean>builder()
                         .persistent(Codec.BOOL)
                         .networkSynchronized(ByteBufCodecs.BOOL)

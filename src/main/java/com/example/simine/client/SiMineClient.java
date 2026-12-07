@@ -18,7 +18,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
@@ -64,7 +66,7 @@ public class SiMineClient implements ClientModInitializer {
 
         // зелёное переливание предметов с руной (топоры и трезубец)
         ItemColor shimmer = (stack, tintIndex) -> {
-            if (!stack.has(ModComponents.LOYALTY_RUNE) && !stack.has(ModComponents.REPAIR_RUNE)) return 0xFFFFFFFF;
+            if (!ModComponents.hasAnyRune(stack)) return 0xFFFFFFFF;
             double t = (System.currentTimeMillis() % 100000L) / 1000.0;
             double wave = 0.5 + 0.5 * Math.sin(t * 4.0);          // быстрая пульсация
             double drift = 0.5 + 0.5 * Math.sin(t * 1.7 + 1.3);   // медленный дрейф оттенка
@@ -88,6 +90,14 @@ public class SiMineClient implements ClientModInitializer {
 
         // строка в подсказке предметов, улучшенных руной верности
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (stack.has(ModComponents.IGNITION_RUNE)) {
+                lines.add(Component.translatable("tooltip.simine.rune_applied.ignition")
+                        .withStyle(ChatFormatting.GOLD));
+                String kind = stack.getItem() instanceof ArmorItem ? "armor"
+                        : stack.getItem() instanceof BowItem ? "bow" : "weapon";
+                lines.add(Component.translatable("tooltip.simine.rune_applied.ignition." + kind)
+                        .withStyle(ChatFormatting.GRAY));
+            }
             if (stack.has(ModComponents.REPAIR_RUNE)) {
                 lines.add(Component.translatable("tooltip.simine.rune_applied.repair")
                         .withStyle(ChatFormatting.GREEN));

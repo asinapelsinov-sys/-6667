@@ -39,5 +39,13 @@
   "tooltip.simine.rune.repair.1": "Камень, помнящий целым всё, чего касался.",
   "tooltip.simine.rune.repair.2": "Подходит для: любых предметов с прочностью",
   "tooltip.simine.rune.repair.3": "Чинится за опыт у рунного стола (до 50 ур.).",
-  "tooltip.simine.rune_applied.repair": "Руна: починка"
+  "tooltip.simine.rune_applied.repair": "Руна: починка",
+  "item.simine.ignition_rune": "Руна воспламенения",
+  "tooltip.simine.rune.ignition.1": "Огонь, запертый в камне, ждёт своего часа.",
+  "tooltip.simine.rune.ignition.2": "Подходит для: меч, топор, броня, лук",
+  "tooltip.simine.rune.ignition.3": "Поджигает врагов: ударом, бронёй, стрелой.",
+  "tooltip.simine.rune_applied.ignition": "Руна: воспламенение",
+  "tooltip.simine.rune_applied.ignition.weapon": "Удар поджигает врага",
+  "tooltip.simine.rune_applied.ignition.armor": "Весь сет с руной: нападающий загорается",
+  "tooltip.simine.rune_applied.ignition.bow": "Стреляет огненными стрелами"
 }
