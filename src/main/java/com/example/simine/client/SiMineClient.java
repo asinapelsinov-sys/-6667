@@ -64,7 +64,7 @@ public class SiMineClient implements ClientModInitializer {
 
         // зелёное переливание предметов с руной (топоры и трезубец)
         ItemColor shimmer = (stack, tintIndex) -> {
-            if (!stack.has(ModComponents.LOYALTY_RUNE)) return 0xFFFFFFFF;
+            if (!stack.has(ModComponents.LOYALTY_RUNE) && !stack.has(ModComponents.REPAIR_RUNE)) return 0xFFFFFFFF;
             double t = (System.currentTimeMillis() % 100000L) / 1000.0;
             double wave = 0.5 + 0.5 * Math.sin(t * 4.0);          // быстрая пульсация
             double drift = 0.5 + 0.5 * Math.sin(t * 1.7 + 1.3);   // медленный дрейф оттенка
@@ -73,14 +73,25 @@ public class SiMineClient implements ClientModInitializer {
             int b = (int) (90 + 110 * drift * (1.0 - wave * 0.5));
             return 0xFF000000 | (r << 16) | (g << 8) | b;
         };
+        // переливаются: все топоры и все ванильные предметы с прочностью
+        // (кроме кожаной брони и волчьей брони - у них свои цвета красителя)
         for (Item item : BuiltInRegistries.ITEM) {
-            if (item instanceof AxeItem || item == Items.TRIDENT) {
+            boolean vanilla = "minecraft".equals(BuiltInRegistries.ITEM.getKey(item).getNamespace());
+            boolean ownColors = item == Items.LEATHER_HELMET || item == Items.LEATHER_CHESTPLATE
+                    || item == Items.LEATHER_LEGGINGS || item == Items.LEATHER_BOOTS
+                    || item == Items.WOLF_ARMOR;
+            boolean damageable = vanilla && item.getDefaultInstance().getMaxDamage() > 0;
+            if ((item instanceof AxeItem || damageable) && !ownColors) {
                 ColorProviderRegistry.ITEM.register(shimmer, item);
             }
         }
 
         // строка в подсказке предметов, улучшенных руной верности
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (stack.has(ModComponents.REPAIR_RUNE)) {
+                lines.add(Component.translatable("tooltip.simine.rune_applied.repair")
+                        .withStyle(ChatFormatting.GREEN));
+            }
             if (stack.has(ModComponents.LOYALTY_RUNE)) {
                 lines.add(Component.translatable("tooltip.simine.rune_applied.loyalty")
                         .withStyle(ChatFormatting.GREEN));

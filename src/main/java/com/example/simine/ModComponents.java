@@ -12,9 +12,19 @@ public class ModComponents {
     /** Метка на предмете: на него наложена руна верности. */
     public static DataComponentType<Boolean> LOYALTY_RUNE;
 
+    /** Метка на предмете: на него наложена руна починки (чинится за опыт у рунного стола). */
+    public static DataComponentType<Boolean> REPAIR_RUNE;
+
     public static void register() {
         LOYALTY_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "loyalty_rune"),
+                DataComponentType.<Boolean>builder()
+                        .persistent(Codec.BOOL)
+                        .networkSynchronized(ByteBufCodecs.BOOL)
+                        .build());
+
+        REPAIR_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "repair_rune"),
                 DataComponentType.<Boolean>builder()
                         .persistent(Codec.BOOL)
                         .networkSynchronized(ByteBufCodecs.BOOL)

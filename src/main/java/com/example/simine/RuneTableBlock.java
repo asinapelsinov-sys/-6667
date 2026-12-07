@@ -17,7 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Рунный стол - древний каменный полноценный блок с зелёным свечением.
- * ПКМ открывает интерфейс улучшения предметов рунами.
+ * Открывается ТОЛЬКО если игрок держит молот в руке.
  */
 public class RuneTableBlock extends Block {
 
@@ -32,14 +32,29 @@ public class RuneTableBlock extends Block {
         return CODEC;
     }
 
+    public static boolean holdsHammer(Player player) {
+        return player.getMainHandItem().is(ModItems.HAMMER) || player.getOffhandItem().is(ModItems.HAMMER);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hitResult) {
+        if (!holdsHammer(player)) {
+            // Пустой рукой - подсказка. С другим предметом в руке ничего не перехватываем
+            // (чтобы можно было, например, ставить блоки рядом со столом).
+            if (player.getMainHandItem().isEmpty()) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(Component.translatable("message.simine.need_hammer"), true);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+            return InteractionResult.PASS;
+        }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
         player.openMenu(new SimpleMenuProvider(
-                (id, inventory, p) -> new RuneTableMenu(id, inventory, ContainerLevelAccess.create(level, pos), false),
+                (id, inventory, p) -> new RuneTableMenu(id, inventory, ContainerLevelAccess.create(level, pos)),
                 Component.translatable("container.simine.rune_table")));
         return InteractionResult.CONSUME;
     }

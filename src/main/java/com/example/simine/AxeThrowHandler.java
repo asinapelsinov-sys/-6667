@@ -10,7 +10,7 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** ПКМ топором с руной верности = бросок. */
+/** ПКМ топором с руной верности = бросок (теряет 1 прочность, ещё 1 - при попадании). */
 public class AxeThrowHandler {
 
     public static InteractionResultHolder<ItemStack> onUse(Player player, Level level, InteractionHand hand) {
@@ -22,15 +22,29 @@ public class AxeThrowHandler {
         }
 
         if (!level.isClientSide) {
-            ThrownAxe axe = new ThrownAxe(level, player, stack);
+            boolean creative = player.getAbilities().instabuild;
+            ItemStack thrown = stack.copyWithCount(1);
+
+            // прочность: бросок стоит 1 единицу
+            if (!creative && thrown.isDamageableItem()) {
+                int damage = thrown.getDamageValue() + 1;
+                if (damage >= thrown.getMaxDamage()) {
+                    // топор сломался прямо при броске
+                    stack.shrink(1);
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.9F);
+                    return InteractionResultHolder.sidedSuccess(stack, false);
+                }
+                thrown.setDamageValue(damage);
+            }
+
+            ThrownAxe axe = new ThrownAxe(level, player, thrown);
             axe.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F, 1.0F);
-            axe.pickup = player.getAbilities().instabuild
-                    ? AbstractArrow.Pickup.CREATIVE_ONLY
-                    : AbstractArrow.Pickup.ALLOWED;
+            axe.pickup = creative ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
             level.addFreshEntity(axe);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
-            if (!player.getAbilities().instabuild) {
+            if (!creative) {
                 stack.shrink(1);
             }
         }

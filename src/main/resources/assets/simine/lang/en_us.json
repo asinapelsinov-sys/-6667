@@ -21,7 +21,7 @@
   "gui.simine.status.3": "Предмет уже улучшен этой руной",
   "gui.simine.status.4": "Заберите результат",
   "gui.simine.status.working": "Руна впитывается...",
-  "tooltip.simine.hammer": "ПКМ: открыть рунный стол",
+  "tooltip.simine.hammer": "Держите в руке и нажмите ПКМ по рунному столу",
   "tooltip.simine.rune.loyalty.1": "Камень помнит всех своих хозяев.",
   "tooltip.simine.rune.loyalty.2": "Подходит для: топор, трезубец",
   "tooltip.simine.rune.loyalty.3": "Брошенное оружие возвращается в руку.",
@@ -29,5 +29,15 @@
   "block.simine.rune_table": "Рунный стол",
   "container.simine.rune_table": "Рунный стол",
   "item.simine.hammer_icon": "Модель молота (2D)",
-  "item.simine.hammer_model": "Модель молота (3D)"
+  "item.simine.hammer_model": "Модель молота (3D)",
+  "item.simine.repair_rune": "Руна починки",
+  "message.simine.need_hammer": "Чтобы пользоваться рунным столом, держите молот в руке",
+  "gui.simine.repair": "Починить",
+  "gui.simine.status.5": "Починка за %s ур. - нажмите «Починить»",
+  "gui.simine.status.6": "Не хватает опыта: нужно %s ур.",
+  "gui.simine.status.7": "Предмет не повреждён",
+  "tooltip.simine.rune.repair.1": "Камень, помнящий целым всё, чего касался.",
+  "tooltip.simine.rune.repair.2": "Подходит для: любых предметов с прочностью",
+  "tooltip.simine.rune.repair.3": "Чинится за опыт у рунного стола (до 50 ур.).",
+  "tooltip.simine.rune_applied.repair": "Руна: починка"
 }

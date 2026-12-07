@@ -50,6 +50,30 @@ public class ThrownAxe extends AbstractArrow {
         builder.define(DATA_ITEM, ItemStack.EMPTY);
     }
 
+    /** Актуальный предмет (с учётом износа) - его получит игрок при подборе. */
+    private ItemStack currentStack() {
+        ItemStack stack = this.entityData.get(DATA_ITEM);
+        return stack.isEmpty() ? new ItemStack(Items.IRON_AXE) : stack.copy();
+    }
+
+    /** Снимает прочность у топора. true - топор сломался. */
+    private boolean damageAxe(int amount) {
+        ItemStack stack = this.entityData.get(DATA_ITEM);
+        if (stack.isEmpty() || !stack.isDamageableItem()) return false;
+        if (this.getOwner() instanceof Player owner && owner.getAbilities().instabuild) return false;
+        ItemStack copy = stack.copy();
+        int damage = copy.getDamageValue() + amount;
+        if (damage >= copy.getMaxDamage()) return true;
+        copy.setDamageValue(damage);
+        this.entityData.set(DATA_ITEM, copy);
+        return false;
+    }
+
+    private void breakAxe() {
+        this.playSound(SoundEvents.ITEM_BREAK, 0.8F, 0.9F);
+        this.discard();
+    }
+
     /** Предмет для отрисовки (с запасным вариантом). */
     public ItemStack getAxeStack() {
         ItemStack stack = this.entityData.get(DATA_ITEM);
@@ -66,7 +90,7 @@ public class ThrownAxe extends AbstractArrow {
         if ((this.dealtDamage || this.isNoPhysics()) && owner != null) {
             if (!this.isAcceptableReturnOwner()) {
                 if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                    this.spawnAtLocation(this.currentStack(), 0.1F);
                 }
                 this.discard();
             } else {
@@ -108,12 +132,20 @@ public class ThrownAxe extends AbstractArrow {
         target.hurt(source, DAMAGE);
         this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
         this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
+        // удар стоит 1 прочности; если топор сломался - он исчезает и не возвращается
+        if (!this.level().isClientSide && this.damageAxe(1)) {
+            this.breakAxe();
+        }
     }
 
     @Override
     protected boolean tryPickup(Player player) {
-        return super.tryPickup(player)
-                || (this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem()));
+        ItemStack stack = this.currentStack();
+        return switch (this.pickup) {
+            case ALLOWED -> player.getInventory().add(stack);
+            case CREATIVE_ONLY -> player.getAbilities().instabuild;
+            default -> false;
+        };
     }
 
     @Override

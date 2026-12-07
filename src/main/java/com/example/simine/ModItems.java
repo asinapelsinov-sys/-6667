@@ -32,6 +32,7 @@ public class ModItems {
 
     public static Item HAMMER;
     public static Item LOYALTY_RUNE;
+    public static Item REPAIR_RUNE;
     /** Служебные предметы: только их модели (2D-спрайт и 3D) использует рендер молота. */
     public static Item HAMMER_ICON;
     public static Item HAMMER_MODEL;
@@ -103,6 +104,10 @@ public class ModItems {
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "loyalty_rune"),
                 new LoyaltyRuneItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
+        REPAIR_RUNE = Registry.register(BuiltInRegistries.ITEM,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "repair_rune"),
+                new RepairRuneItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+
         // --- Скрытая вкладка Si-mine ---
         SI_TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "hidden"),
@@ -114,6 +119,7 @@ public class ModItems {
                                 output.accept(RUNE_TABLE_ITEM);
                                 output.accept(HAMMER);
                                 output.accept(LOYALTY_RUNE);
+                                output.accept(REPAIR_RUNE);
                                 // сюда добавляйте следующие предметы вкладки
                             }
                         })

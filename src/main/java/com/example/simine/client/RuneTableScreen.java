@@ -37,7 +37,11 @@ public class RuneTableScreen extends AbstractContainerScreen<RuneTableMenu> {
     protected void containerTick() {
         super.containerTick();
         if (this.applyButton != null) {
-            this.applyButton.active = this.menu.getStatus() == RuneTableMenu.STATUS_READY
+            int st = this.menu.getStatus();
+            boolean repair = st == RuneTableMenu.STATUS_REPAIR_READY || st == RuneTableMenu.STATUS_REPAIR_NO_XP
+                    || st == RuneTableMenu.STATUS_NOT_DAMAGED;
+            this.applyButton.setMessage(Component.translatable(repair ? "gui.simine.repair" : "gui.simine.apply"));
+            this.applyButton.active = (st == RuneTableMenu.STATUS_READY || st == RuneTableMenu.STATUS_REPAIR_READY)
                     && this.menu.getProgress() == 0;
         }
     }
@@ -145,13 +149,14 @@ public class RuneTableScreen extends AbstractContainerScreen<RuneTableMenu> {
         // статус
         int status = this.menu.getStatus();
         int color = switch (status) {
-            case RuneTableMenu.STATUS_READY -> 0xFF7CFFA8;
-            case RuneTableMenu.STATUS_INCOMPATIBLE, RuneTableMenu.STATUS_ALREADY -> 0xFFFF9090;
+            case RuneTableMenu.STATUS_READY, RuneTableMenu.STATUS_REPAIR_READY -> 0xFF7CFFA8;
+            case RuneTableMenu.STATUS_INCOMPATIBLE, RuneTableMenu.STATUS_ALREADY,
+                 RuneTableMenu.STATUS_REPAIR_NO_XP -> 0xFFFF9090;
             default -> 0xFFA9D0B8;
         };
         Component text = progress > 0
                 ? Component.translatable("gui.simine.status.working")
-                : Component.translatable("gui.simine.status." + status);
+                : Component.translatable("gui.simine.status." + status, this.menu.getCost());
         g.drawCenteredString(this.font, text, x + 88, y + 46, color);
     }
 

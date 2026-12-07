@@ -15,11 +15,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Интерфейс ледяной наковальни: [предмет] + [руна] -> анимация -> [результат].
+ * Интерфейс рунного стола.
+ * Режим 1: [предмет] + [руна] -> анимация -> [результат].
+ * Режим 2 (починка): [предмет с руной починки] без руны -> оплата уровнями опыта -> [починенный предмет].
  */
 public class RuneTableMenu extends AbstractContainerMenu {
 
-    /** Длительность анимации улучшения в тиках. */
+    /** Длительность анимации в тиках. */
     public static final int DURATION = 50;
 
     public static final int STATUS_EMPTY = 0;
@@ -27,6 +29,9 @@ public class RuneTableMenu extends AbstractContainerMenu {
     public static final int STATUS_INCOMPATIBLE = 2;
     public static final int STATUS_ALREADY = 3;
     public static final int STATUS_TAKE = 4;
+    public static final int STATUS_REPAIR_READY = 5;
+    public static final int STATUS_REPAIR_NO_XP = 6;
+    public static final int STATUS_NOT_DAMAGED = 7;
 
     private final Container container = new SimpleContainer(3) {
         @Override
@@ -38,22 +43,21 @@ public class RuneTableMenu extends AbstractContainerMenu {
 
     private final ContainerLevelAccess access;
     private final Player player;
-    private final boolean viaHammer;
 
     private final DataSlot progress = DataSlot.standalone();
     private final DataSlot status = DataSlot.standalone();
+    private final DataSlot cost = DataSlot.standalone();
     private long startTime;
 
     /** Клиентский конструктор. */
     public RuneTableMenu(int id, Inventory inventory) {
-        this(id, inventory, ContainerLevelAccess.NULL, false);
+        this(id, inventory, ContainerLevelAccess.NULL);
     }
 
-    public RuneTableMenu(int id, Inventory inventory, ContainerLevelAccess access, boolean viaHammer) {
+    public RuneTableMenu(int id, Inventory inventory, ContainerLevelAccess access) {
         super(ModMenus.RUNE_TABLE, id);
         this.access = access;
         this.player = inventory.player;
-        this.viaHammer = viaHammer;
 
         // 0 - предмет, 1 - руна, 2 - результат
         this.addSlot(new Slot(container, 0, 37, 27) {
@@ -82,16 +86,36 @@ public class RuneTableMenu extends AbstractContainerMenu {
 
         this.addDataSlot(progress);
         this.addDataSlot(status);
+        this.addDataSlot(cost);
     }
 
     public int getProgress() { return progress.get(); }
     public int getStatus() { return status.get(); }
+    /** Цена починки в уровнях (для режима починки). */
+    public int getCost() { return cost.get(); }
+
+    private boolean hasLevels(int levels) {
+        return player.getAbilities().instabuild || player.experienceLevel >= levels;
+    }
 
     private int computeStatus() {
         ItemStack item = container.getItem(0);
         ItemStack rune = container.getItem(1);
+        cost.set(0);
         if (!container.getItem(2).isEmpty()) return STATUS_TAKE;
-        if (item.isEmpty() || rune.isEmpty()) return STATUS_EMPTY;
+        if (item.isEmpty()) return STATUS_EMPTY;
+
+        if (rune.isEmpty()) {
+            // режим починки: предмет с руной починки, руны в слоте нет
+            if (item.has(ModComponents.REPAIR_RUNE)) {
+                if (!item.isDamaged()) return STATUS_NOT_DAMAGED;
+                int c = RepairRuneItem.repairCost(item);
+                cost.set(c);
+                return hasLevels(c) ? STATUS_REPAIR_READY : STATUS_REPAIR_NO_XP;
+            }
+            return STATUS_EMPTY;
+        }
+
         if (!(rune.getItem() instanceof RuneItem runeItem)) return STATUS_INCOMPATIBLE;
         return switch (runeItem.check(item)) {
             case OK -> STATUS_READY;
@@ -102,16 +126,19 @@ public class RuneTableMenu extends AbstractContainerMenu {
 
     @Override
     public void slotsChanged(Container changed) {
-        if (changed == container && !player.level().isClientSide) {
+        if (changed == container && !player.level().isClientSide && progress.get() == 0) {
             status.set(computeStatus());
         }
         super.slotsChanged(changed);
     }
 
-    /** Кнопка "Улучшить" (id 0). Выполняется на сервере. */
+    /** Кнопка "Улучшить / Починить" (id 0). Выполняется на сервере. */
     @Override
     public boolean clickMenuButton(Player p, int id) {
-        if (id == 0 && progress.get() == 0 && computeStatus() == STATUS_READY) {
+        if (id != 0 || progress.get() != 0) return false;
+        int s = computeStatus();
+        status.set(s);
+        if (s == STATUS_READY || s == STATUS_REPAIR_READY) {
             startTime = p.level().getGameTime();
             progress.set(1);
             p.level().playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE,
@@ -123,29 +150,47 @@ public class RuneTableMenu extends AbstractContainerMenu {
 
     /** Вызывается каждый тик сервера для открытого меню. */
     public void serverTick() {
-        if (player.level().isClientSide || progress.get() == 0) return;
+        if (player.level().isClientSide) return;
+
+        if (progress.get() == 0) {
+            // обновляем статус: у игрока мог измениться опыт
+            int s = computeStatus();
+            if (s != status.get()) status.set(s);
+            return;
+        }
         long elapsed = player.level().getGameTime() - startTime;
         if (elapsed >= DURATION) {
-            finishUpgrade();
+            finish();
         } else {
             progress.set((int) elapsed + 1);
         }
     }
 
-    private void finishUpgrade() {
+    private void finish() {
         ItemStack item = container.getItem(0);
         ItemStack rune = container.getItem(1);
+        int s = computeStatus();
+        ItemStack result;
 
-        if (computeStatus() != STATUS_READY || !(rune.getItem() instanceof RuneItem runeItem)) {
+        if (s == STATUS_READY && rune.getItem() instanceof RuneItem runeItem) {
+            result = item.copyWithCount(1);
+            runeItem.apply(result, player.level());
+            item.shrink(1);
+            rune.shrink(1);
+        } else if (s == STATUS_REPAIR_READY) {
+            int levels = cost.get();
+            result = item.copyWithCount(1);
+            result.setDamageValue(0);
+            if (!player.getAbilities().instabuild) {
+                player.giveExperienceLevels(-levels);
+            }
+            item.shrink(1);
+        } else {
             progress.set(0);
+            status.set(s);
             return;
         }
 
-        ItemStack result = item.copyWithCount(1);
-        runeItem.apply(result, player.level());
-
-        item.shrink(1);
-        rune.shrink(1);
         if (item.isEmpty()) container.setItem(0, ItemStack.EMPTY);
         if (rune.isEmpty()) container.setItem(1, ItemStack.EMPTY);
         container.setItem(2, result);
@@ -158,6 +203,7 @@ public class RuneTableMenu extends AbstractContainerMenu {
                     player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.5, 0.6, 0.5, 0.05);
         }
         container.setChanged();
+        status.set(computeStatus());
     }
 
     @Override
@@ -184,10 +230,9 @@ public class RuneTableMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player p) {
-        if (viaHammer) {
-            return p.getMainHandItem().is(ModItems.HAMMER) || p.getOffhandItem().is(ModItems.HAMMER);
-        }
-        return access.evaluate((level, pos) -> level.getBlockState(pos).is(ModItems.RUNE_TABLE)
+        // стол должен быть рядом, и молот - в руке
+        return RuneTableBlock.holdsHammer(p)
+                && access.evaluate((level, pos) -> level.getBlockState(pos).is(ModItems.RUNE_TABLE)
                 && p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0, true);
     }
 
