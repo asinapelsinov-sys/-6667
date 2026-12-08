@@ -44,6 +44,9 @@ public class SiMine implements ModInitializer {
         // эффекты руны воспламенения (оружие, броня, лук)
         IgnitionHandler.init();
 
+        // руна музыки: мелодия после убийства
+        MusicRuneHandler.init();
+
         // тикаем анимацию улучшения у открытых наковален
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {

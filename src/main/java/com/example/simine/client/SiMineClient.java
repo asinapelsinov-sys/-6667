@@ -5,6 +5,7 @@ import com.example.simine.ModComponents;
 import com.example.simine.ModEntities;
 import com.example.simine.ModItems;
 import com.example.simine.ModMenus;
+import com.example.simine.Shelter;
 import com.example.simine.network.BlizzardPayload;
 import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -68,11 +69,12 @@ public class SiMineClient implements ClientModInitializer {
         ItemColor shimmer = (stack, tintIndex) -> {
             if (!ModComponents.hasAnyRune(stack)) return 0xFFFFFFFF;
             double t = (System.currentTimeMillis() % 100000L) / 1000.0;
-            double wave = 0.5 + 0.5 * Math.sin(t * 4.0);          // быстрая пульсация
-            double drift = 0.5 + 0.5 * Math.sin(t * 1.7 + 1.3);   // медленный дрейф оттенка
-            int r = (int) (30 + 110 * wave * (1.0 - drift));
-            int g = (int) (200 + 55 * wave);
-            int b = (int) (90 + 110 * drift * (1.0 - wave * 0.5));
+            // Лёгкий зелёный оттенок: предмет сохраняет свои цвета, оттенок пульсирует от 15% до 40%
+            double f = 0.15 + 0.25 * (0.5 + 0.5 * Math.sin(t * 3.0));
+            double drift = 0.5 + 0.5 * Math.sin(t * 1.3 + 1.0);   // оттенок слегка плавает: изумрудный <-> мятный
+            int r = (int) (255 - (255 - (110 + 60 * drift)) * f);
+            int g = 255;
+            int b = (int) (255 - (255 - (150 + 60 * (1.0 - drift))) * f);
             return 0xFF000000 | (r << 16) | (g << 8) | b;
         };
         // переливаются: все топоры и все ванильные предметы с прочностью
@@ -90,6 +92,12 @@ public class SiMineClient implements ClientModInitializer {
 
         // строка в подсказке предметов, улучшенных руной верности
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (stack.has(ModComponents.MUSIC_RUNE)) {
+                lines.add(Component.translatable("tooltip.simine.rune_applied.music")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                lines.add(Component.translatable("tooltip.simine.rune_applied.music.desc")
+                        .withStyle(ChatFormatting.GRAY));
+            }
             if (stack.has(ModComponents.IGNITION_RUNE)) {
                 lines.add(Component.translatable("tooltip.simine.rune_applied.ignition")
                         .withStyle(ChatFormatting.GOLD));
@@ -149,7 +157,7 @@ public class SiMineClient implements ClientModInitializer {
         float k = ClientBlizzardState.intensity;
 
         // --- на улице игрок или под крышей ---
-        boolean outdoors = level.canSeeSky(BlockPos.containing(player.getEyePosition()));
+        boolean outdoors = Shelter.isExposed(level, BlockPos.containing(player.getEyePosition()));
         float ex = ClientBlizzardState.exposure + (outdoors ? EXPOSURE_SPEED : -EXPOSURE_SPEED);
         ClientBlizzardState.exposure = Math.max(0.0F, Math.min(1.0F, ex));
 
@@ -197,7 +205,8 @@ public class SiMineClient implements ClientModInitializer {
         // не спавним под крышами и внутри пещер
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING,
                 (int) Math.floor(x), (int) Math.floor(z));
-        if (y < top) return;
+        // под листвой, заборами и т.п. снег падает; пропускаем только под сплошным перекрытием
+        if (y < top && !Shelter.isExposed(level, BlockPos.containing(x, y, z))) return;
 
         level.addParticle(SiMine.BLIZZARD_SNOW, x, y, z,
                 -0.55 - r.nextDouble() * 0.35,   // сильный ветер

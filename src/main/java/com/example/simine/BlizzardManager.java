@@ -171,7 +171,7 @@ public class BlizzardManager {
             if (!player.canFreeze()) continue; // кожаная броня защищает, как от порошкового снега
 
             BlockPos eye = BlockPos.containing(player.getEyePosition());
-            boolean exposed = level.canSeeSky(eye);
+            boolean exposed = Shelter.isExposed(level, eye); // листва/заборы/плиты не защищают
             boolean warm = level.getBrightness(LightLayer.BLOCK, player.blockPosition()) >= 12; // факел/костёр рядом
 
             if (exposed && !warm && !player.isOnFire()) {

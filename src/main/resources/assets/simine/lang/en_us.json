@@ -47,5 +47,11 @@
   "tooltip.simine.rune_applied.ignition": "Руна: воспламенение",
   "tooltip.simine.rune_applied.ignition.weapon": "Удар поджигает врага",
   "tooltip.simine.rune_applied.ignition.armor": "Весь сет с руной: нападающий загорается",
-  "tooltip.simine.rune_applied.ignition.bow": "Стреляет огненными стрелами"
+  "tooltip.simine.rune_applied.ignition.bow": "Стреляет огненными стрелами",
+  "item.simine.music_rune": "Руна музыки",
+  "tooltip.simine.rune.music.1": "В камне застыла песня тех, кто пал от клинка.",
+  "tooltip.simine.rune.music.2": "Подходит для: всё ближнее оружие",
+  "tooltip.simine.rune.music.3": "После убийства играет мелодию, добыча растёт.",
+  "tooltip.simine.rune_applied.music": "Руна: музыка",
+  "tooltip.simine.rune_applied.music.desc": "Мелодия после убийства и Добыча III"
 }
