@@ -31,6 +31,9 @@ public class IgnitionRuneItem extends RuneItem {
         if (target.has(ModComponents.IGNITION_RUNE)) {
             return Check.ALREADY;
         }
+        if (target.has(ModComponents.INTOXICATION_RUNE)) {
+            return Check.CONFLICT; // нельзя совместить с руной опьянения
+        }
         return Check.OK;
     }
 

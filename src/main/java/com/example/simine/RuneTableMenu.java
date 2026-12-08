@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,6 +33,7 @@ public class RuneTableMenu extends AbstractContainerMenu {
     public static final int STATUS_REPAIR_READY = 5;
     public static final int STATUS_REPAIR_NO_XP = 6;
     public static final int STATUS_NOT_DAMAGED = 7;
+    public static final int STATUS_CONFLICT = 8;
 
     private final Container container = new SimpleContainer(3) {
         @Override
@@ -121,6 +123,7 @@ public class RuneTableMenu extends AbstractContainerMenu {
             case OK -> STATUS_READY;
             case INCOMPATIBLE -> STATUS_INCOMPATIBLE;
             case ALREADY -> STATUS_ALREADY;
+            case CONFLICT -> STATUS_CONFLICT;
         };
     }
 
@@ -173,10 +176,13 @@ public class RuneTableMenu extends AbstractContainerMenu {
         ItemStack result;
 
         if (s == STATUS_READY && rune.getItem() instanceof RuneItem runeItem) {
-            result = item.copyWithCount(1);
+            // одна руна превращает consumeCount предметов (обычно 1, сахар - вся стопка)
+            int count = Math.max(1, Math.min(item.getCount(), runeItem.consumeCount(item)));
+            result = item.copyWithCount(count);
             runeItem.apply(result, player.level());
-            item.shrink(1);
+            item.shrink(count);
             rune.shrink(1);
+            damageHammer(); // наложение руны стоит 1 прочности молота
         } else if (s == STATUS_REPAIR_READY) {
             int levels = cost.get();
             result = item.copyWithCount(1);
@@ -204,6 +210,17 @@ public class RuneTableMenu extends AbstractContainerMenu {
         }
         container.setChanged();
         status.set(computeStatus());
+    }
+
+    /** Молот в руке теряет 1 прочность при наложении руны. */
+    private void damageHammer() {
+        ItemStack main = player.getMainHandItem();
+        ItemStack off = player.getOffhandItem();
+        if (main.is(ModItems.HAMMER)) {
+            main.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        } else if (off.is(ModItems.HAMMER)) {
+            off.hurtAndBreak(1, player, EquipmentSlot.OFFHAND);
+        }
     }
 
     @Override

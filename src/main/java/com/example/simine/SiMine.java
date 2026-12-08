@@ -1,6 +1,7 @@
 package com.example.simine;
 
 import com.example.simine.network.BlizzardPayload;
+import com.example.simine.network.HallucinationPayload;
 import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -47,6 +48,10 @@ public class SiMine implements ModInitializer {
         // руна музыки: мелодия после убийства
         MusicRuneHandler.init();
 
+        // руна опьянения: внюхивание сахара и одурманенные мобы
+        UseItemCallback.EVENT.register(SugarHandler::onUse);
+        DrunkManager.init();
+
         // тикаем анимацию улучшения у открытых наковален
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -57,6 +62,7 @@ public class SiMine implements ModInitializer {
         });
 
         PayloadTypeRegistry.playS2C().register(BlizzardPayload.TYPE, BlizzardPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(HallucinationPayload.TYPE, HallucinationPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(TabUnlockPayload.TYPE, TabUnlockPayload.CODEC);
 
         BlizzardManager.init();

@@ -21,9 +21,12 @@ public class ModComponents {
     /** Метка на предмете: на него наложена руна музыки. */
     public static DataComponentType<Boolean> MUSIC_RUNE;
 
+    /** Метка на предмете: на него наложена руна опьянения. */
+    public static DataComponentType<Boolean> INTOXICATION_RUNE;
+
     /** Есть ли на предмете хоть одна руна (для зелёного переливания). */
     public static boolean hasAnyRune(net.minecraft.world.item.ItemStack stack) {
-        return stack.has(LOYALTY_RUNE) || stack.has(REPAIR_RUNE) || stack.has(IGNITION_RUNE) || stack.has(MUSIC_RUNE);
+        return stack.has(LOYALTY_RUNE) || stack.has(REPAIR_RUNE) || stack.has(IGNITION_RUNE) || stack.has(MUSIC_RUNE) || stack.has(INTOXICATION_RUNE);
     }
 
     public static void register() {
@@ -50,6 +53,13 @@ public class ModComponents {
 
         MUSIC_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
                 ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "music_rune"),
+                DataComponentType.<Boolean>builder()
+                        .persistent(Codec.BOOL)
+                        .networkSynchronized(ByteBufCodecs.BOOL)
+                        .build());
+
+        INTOXICATION_RUNE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+                ResourceLocation.fromNamespaceAndPath(SiMine.MODID, "intoxication_rune"),
                 DataComponentType.<Boolean>builder()
                         .persistent(Codec.BOOL)
                         .networkSynchronized(ByteBufCodecs.BOOL)

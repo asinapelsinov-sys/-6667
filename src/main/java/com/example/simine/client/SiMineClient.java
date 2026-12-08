@@ -7,12 +7,14 @@ import com.example.simine.ModItems;
 import com.example.simine.ModMenus;
 import com.example.simine.Shelter;
 import com.example.simine.network.BlizzardPayload;
+import com.example.simine.network.HallucinationPayload;
 import com.example.simine.network.TabUnlockPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
@@ -85,13 +87,19 @@ public class SiMineClient implements ClientModInitializer {
                     || item == Items.LEATHER_LEGGINGS || item == Items.LEATHER_BOOTS
                     || item == Items.WOLF_ARMOR;
             boolean damageable = vanilla && item.getDefaultInstance().getMaxDamage() > 0;
-            if ((item instanceof AxeItem || damageable) && !ownColors) {
+            if ((item instanceof AxeItem || damageable || item == Items.SUGAR) && !ownColors) {
                 ColorProviderRegistry.ITEM.register(shimmer, item);
             }
         }
 
         // строка в подсказке предметов, улучшенных руной верности
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            if (stack.has(ModComponents.INTOXICATION_RUNE)) {
+                lines.add(Component.translatable("tooltip.simine.rune_applied.intoxication")
+                        .withStyle(ChatFormatting.DARK_GREEN));
+                lines.add(Component.translatable("tooltip.simine.rune_applied.intoxication."
+                        + (stack.is(Items.SUGAR) ? "sugar" : "ranged")).withStyle(ChatFormatting.GRAY));
+            }
             if (stack.has(ModComponents.MUSIC_RUNE)) {
                 lines.add(Component.translatable("tooltip.simine.rune_applied.music")
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -123,12 +131,18 @@ public class SiMineClient implements ClientModInitializer {
                     rebuildSiTab(context.client());
                 });
 
+        // галлюцинации от дурманящего сахара
+        ClientPlayNetworking.registerGlobalReceiver(HallucinationPayload.TYPE,
+                (payload, context) -> HallucinationClient.start(payload.kind(), payload.duration()));
+        HudRenderCallback.EVENT.register((graphics, delta) -> HallucinationClient.render(graphics));
+
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientBlizzardState.active = false;
             ClientBlizzardState.intensity = 0.0F;
             ClientBlizzardState.exposure = 0.0F;
             darknessApplied = false;
             windSound = null;
+            HallucinationClient.reset();
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(SiMineClient::onClientTick);
@@ -147,6 +161,7 @@ public class SiMineClient implements ClientModInitializer {
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;
         if (level == null || player == null || mc.isPaused()) return;
+        HallucinationClient.tick(mc);
 
         // --- плавная сила метели ---
         if (ClientBlizzardState.active && level.dimension() == Level.OVERWORLD) {

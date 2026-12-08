@@ -53,5 +53,13 @@
   "tooltip.simine.rune.music.2": "Подходит для: всё ближнее оружие",
   "tooltip.simine.rune.music.3": "После убийства играет мелодию, добыча растёт.",
   "tooltip.simine.rune_applied.music": "Руна: музыка",
-  "tooltip.simine.rune_applied.music.desc": "Мелодия после убийства и Добыча III"
+  "tooltip.simine.rune_applied.music.desc": "Мелодия после убийства и Добыча III",
+  "item.simine.intoxication_rune": "Руна опьянения",
+  "tooltip.simine.rune.intoxication.1": "От этого камня кружится голова.",
+  "tooltip.simine.rune.intoxication.2": "Подходит для: сахар, лук, арбалет",
+  "tooltip.simine.rune.intoxication.3": "Нельзя совместить с руной воспламенения.",
+  "tooltip.simine.rune_applied.intoxication": "Руна: опьянение",
+  "tooltip.simine.rune_applied.intoxication.sugar": "ПКМ: внюхать - галлюцинации (1 из 10)",
+  "tooltip.simine.rune_applied.intoxication.ranged": "Попавшие стрелы мобы теряют рассудок",
+  "gui.simine.status.8": "Руны несовместимы"
 }

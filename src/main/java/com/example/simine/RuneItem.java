@@ -15,7 +15,7 @@ import java.util.List;
  */
 public abstract class RuneItem extends Item {
 
-    public enum Check { OK, INCOMPATIBLE, ALREADY }
+    public enum Check { OK, INCOMPATIBLE, ALREADY, CONFLICT }
 
     public RuneItem(Properties properties) {
         super(properties);
@@ -23,6 +23,11 @@ public abstract class RuneItem extends Item {
 
     /** Можно ли наложить эту руну на предмет. */
     public abstract Check check(ItemStack target);
+
+    /** Сколько предметов из слота превращает одна руна (обычно 1; сахар - вся стопка). */
+    public int consumeCount(ItemStack target) {
+        return 1;
+    }
 
     /** Накладывает эффект руны на предмет (вызывается на сервере). */
     public abstract void apply(ItemStack target, Level level);

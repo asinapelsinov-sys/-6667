@@ -151,7 +151,7 @@ public class RuneTableScreen extends AbstractContainerScreen<RuneTableMenu> {
         int color = switch (status) {
             case RuneTableMenu.STATUS_READY, RuneTableMenu.STATUS_REPAIR_READY -> 0xFF7CFFA8;
             case RuneTableMenu.STATUS_INCOMPATIBLE, RuneTableMenu.STATUS_ALREADY,
-                 RuneTableMenu.STATUS_REPAIR_NO_XP -> 0xFFFF9090;
+                 RuneTableMenu.STATUS_REPAIR_NO_XP, RuneTableMenu.STATUS_CONFLICT -> 0xFFFF9090;
             default -> 0xFFA9D0B8;
         };
         Component text = progress > 0
